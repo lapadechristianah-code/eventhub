@@ -3,94 +3,113 @@ const events = [
     id: 1,
     title: "Abuja Music Fest",
     category: "Music",
-    date: "Dec 20, 2026",
-    location: "Eagle Square, Abuja",
-    price: "Free",
-    desc: "Live performances from top Nigerian artists.",
-    img: "images/music.jpg",
+    date: "2027-01-10",
+    time: "6:00 PM",
+    location: "Abuja National Stadium",
+    price: 5000,
+    description:
+      "Join us for a night of amazing music with top Nigerian artists and performers.",
+    image: "images/afrobeat.jpg",
   },
   {
     id: 2,
     title: "Tech Summit Abuja",
     category: "Tech",
-    date: "Jan 15, 2027",
-    location: "Transcorp Hilton, Abuja",
-    price: "₦5,000",
-    desc: "Learn web development, AI and startups from experts.",
-    img: "images/tech.jpg",
+    date: "2027-01-15",
+    time: "9:00 AM",
+    location: "Eagle Square, Abuja",
+    price: 10000,
+    description:
+      "Learn about latest technology trends, AI, and innovation from industry experts.",
+    image: "images/bootcamp.jpg",
   },
   {
     id: 3,
     title: "Abuja Food Festival",
     category: "Food",
-    date: "Jan 25, 2027",
-    location: "Jabi Lake Mall",
-    price: "₦2,000",
-    desc: "Taste local and international dishes.",
-    img: "images/food.jpg",
+    date: "2027-01-18",
+    time: "12:00 PM",
+    location: "Jabi Lake Mall, Abuja",
+    price: 3000,
+    description:
+      "Taste delicious foods from different cultures and enjoy cooking demonstrations.",
+    image: "images/food.jpg",
   },
   {
     id: 4,
-    title: "City Marathon",
+    title: "Sports - Football Viewing Party",
     category: "Sports",
-    date: "Feb 5, 2027",
-    location: "Central Area, Abuja",
-    price: "Free",
-    desc: "5km and 10km run for everyone.",
-    img: "images/sport.jpg",
+    date: "2027-01-21",
+    time: "6:00 AM",
+    location: "City Gate, Abuja",
+    price: 2000,
+    description:
+      "Watch football with friends, enjoy music and food at our viewing party.",
+    image: "images/football.jpg",
   },
   {
     id: 5,
-    title: "Afrobeats Night",
+    title: "Afrobeat Night",
     category: "Music",
-    date: "Feb 14, 2027",
-    location: "Blake Resort, Abuja",
-    price: "₦3,000",
-    desc: "A night of Afrobeats, dance and fun.",
-    img: "images/afrobeat.jpg",
+    date: "2027-01-24",
+    time: "10:00 AM",
+    location: "National Gallery of Art, Abuja",
+    price: 2500,
+    description: "Dance to Afrobeat hits from talented Nigerian artists.",
+    image: "images/afrobeat.jpg",
   },
   {
     id: 6,
-    title: "Web Dev Bootcamp",
+    title: "Bootcamp",
     category: "Tech",
-    date: "Feb 20, 2027",
-    location: "Online / Abuja",
-    price: "Free",
-    desc: "Practical HTML, CSS and JavaScript training.",
-    img: "images/bootcamp.jpg",
+    date: "2027-01-28",
+    time: "8:00 PM",
+    location: "Transcorp Hilton Abuja",
+    price: 15000,
+    description:
+      "Hands-on bootcamp to learn tech skills, build projects and meet mentors.",
+    image: "images/bootcamp.jpg",
   },
 ];
-let currentCategory = "All";
-let selectedEvent = null;
-let myRegistrations = JSON.parse(localStorage.getItem("myEvents")) || [];
 
-function displayEvents(list) {
-  const container = document.getElementById("eventList");
-  container.innerHTML = "";
-  list.forEach((ev) => {
-    container.innerHTML += `
-      <div class="event-card" onclick="showDetails(${ev.id})">
-        <img src="${ev.img}" alt="${ev.title}">
-        <div class="info">
-          <h3>${ev.title}</h3>
-          <p>📅 ${ev.date} | 📍 ${ev.location}</p>
-          <p>Category: ${ev.category} | Price: ${ev.price}</p>
-          <button>View Details</button>
-        </div>
-      </div>`;
-  });
+function displayEvents(eventsToShow = events) {
+  const eventsGrid = document.getElementById("eventsGrid");
+  eventsGrid.innerHTML = eventsToShow
+    .map(
+      (event) => `
+    <div class="event-card">
+      <div class="event-image"><img src="${event.image}" alt="${event.title}"></div>
+      <div class="event-content">
+        <h3>${event.title}</h3>
+        <p>📅 ${event.date} • ${event.time}</p>
+        <p>📍 ${event.location}</p>
+        <p>💰 ₦${event.price.toLocaleString()}</p>
+        <p>${event.description}</p>
+        <p>Category: ${event.category}</p>
+        <button class="view-btn" onclick="viewDetails(${event.id})">View Details</button>
+        <button class="register-btn" onclick="showRegistration(${event.id})">Register Now</button>
+      </div>
+    </div>
+  `,
+    )
+    .join("");
 }
-function filterCategory(cat) {
-  currentCategory = cat;
-  document
-    .querySelectorAll(".categories button")
-    .forEach((b) => b.classList.remove("active"));
+
+let currentCategory = "All";
+
+function filterCategory(category) {
+  currentCategory = category;
+  document.querySelectorAll(".filters button").forEach((button) => {
+    button.classList.remove("active");
+  });
   event.target.classList.add("active");
   applyFilters();
 }
+
 function filterEvents() {
   applyFilters();
 }
+
 function applyFilters() {
   const search = document.getElementById("searchInput").value.toLowerCase();
   let filtered = events.filter(
@@ -98,63 +117,81 @@ function applyFilters() {
       (currentCategory === "All" || e.category === currentCategory) &&
       e.title.toLowerCase().includes(search),
   );
+  displayEvents(filtered);
 }
-function showDetails(id) {
-  selectedEvent = events.find((e) => e.id === id);
-  document.getElementById("detailsContent").innerHTML =
-    `<h2>${selectedEvent.title}</h2><p>📅 ${selectedEvent.date}</p><p>📍 ${selectedEvent.location}</p><p>Category: ${selectedEvent.category} | Price: ${selectedEvent.price}</p><p>${selectedEvent.desc}</p>`;
-  document.getElementById("detailsModal").style.display = "flex";
+
+function viewDetails(eventId) {
+  const event = events.find((e) => e.id === eventId);
+  document.getElementById("modalTitle").textContent = event.title;
+  document.getElementById("modalBody").innerHTML = `
+    <p style="text-align: center;"><img src="${event.image}" alt="${event.title}" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px;"></p>
+    <p><strong>Category:</strong> ${event.category}</p>
+    <p><strong>Date:</strong> ${event.date}</p>
+    <p><strong>Time:</strong> ${event.time}</p>
+    <p><strong>Location:</strong> ${event.location}</p>
+    <p><strong>Price:</strong> ₦${event.price.toLocaleString()}</p>
+    <p><strong>Description:</strong> ${event.description}</p>
+    <button class="register-btn" onclick="closeModal(); showRegistration(${event.id})">Register Now</button>
+  `;
+  document.getElementById("eventModal").style.display = "block";
 }
+
 function closeModal() {
-  document.getElementById("detailsModal").style.display = "none";
+  document.getElementById("eventModal").style.display = "none";
 }
-function openRegister() {
-  closeModal();
-  document.getElementById("registerModal").style.display = "flex";
+
+function showRegistration(eventId) {
+  const event = events.find((e) => e.id === eventId);
+  document.getElementById("registerEventId").value = eventId;
+  document.getElementById("registerTitle").textContent =
+    "Register for " + event.title;
+  document.getElementById("registerModal").style.display = "block";
 }
-function closeRegister() {
+
+function closeRegisterModal() {
   document.getElementById("registerModal").style.display = "none";
 }
-function submitRegistration(e) {
-  e.preventDefault();
-  const name = document.getElementById("userName").value;
-  const email = document.getElementById("userEmail").value;
-  if (!name || !email) {
-    alert("Please fill all fields");
-    return;
-  }
-  myRegistrations.push({ ...selectedEvent, name, email });
-  localStorage.setItem("myEvents", JSON.stringify(myRegistrations));
-  document.getElementById("confirmMsg").innerText =
-    "Registration Successful! See you at " + selectedEvent.title;
-  document.getElementById("regForm").reset();
-  setTimeout(() => {
-    closeRegister();
-    showSection("dashboard");
-    displayMyEvents();
-  }, 1500);
+
+function registerForEvent(event) {
+  event.preventDefault();
+  const eventId = document.getElementById("registerEventId").value;
+  const name = document.getElementById("registerName").value;
+  const email = document.getElementById("registerEmail").value;
+  const phone = document.getElementById("registerPhone").value;
+  let registered = JSON.parse(localStorage.getItem("registeredEvents")) || [];
+  registered.push({ eventId: eventId, name, email, phone });
+  localStorage.setItem("registeredEvents", JSON.stringify(registered));
+  closeRegisterModal();
+  alert("You have successfully registered!");
+  displayMyEvents();
 }
-function showSection(section) {
-  document.getElementById("home").style.display =
-    section === "home" ? "block" : "none";
-  document.getElementById("dashboard").style.display =
-    section === "dashboard" ? "block" : "none";
-  if (section === "dashboard") displayMyEvents();
-}
+
 function displayMyEvents() {
-  const container = document.getElementById("myEvents");
-  const noEvents = document.getElementById("noEvents");
-  if (myRegistrations.length === 0) {
-    container.innerHTML = "";
-    noEvents.style.display = "block";
+  let registered = JSON.parse(localStorage.getItem("registeredEvents")) || [];
+  const myEventsGrid = document.getElementById("myEventsGrid");
+  if (registered.length === 0) {
+    myEventsGrid.innerHTML =
+      "<p>You have not registered for any events yet.</p>";
     return;
   }
-  noEvents.style.display = "none";
-  container.innerHTML = myRegistrations
-    .map(
-      (ev) =>
-        `<div style="background:white; padding:15px; margin:10px 0; border-radius:10px;"><h3>${ev.title}</h3><p>${ev.date} - ${ev.location}</p><p>Registered as: ${ev.name} (${ev.email})</p></div>`,
-    )
+  myEventsGrid.innerHTML = registered
+    .map((reg) => {
+      const event = events.find((e) => e.id == reg.eventId);
+      return `
+      <div class="event-card">
+        <div class="event-image"><img src="${event.image}" alt="${event.title}"></div>
+        <div class="event-content">
+          <h3>${event.title}</h3>
+          <p>📅 ${event.date} • ${event.time}</p>
+          <p>📍 ${event.location}</p>
+          <p>👤 ${reg.name}</p>
+          <p>📧 ${reg.email}</p>
+        </div>
+      </div>
+    `;
+    })
     .join("");
 }
-displayEvents(events);
+
+displayEvents();
+displayMyEvents();
